@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FFTestgra .NET 应用控制器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .control-panel {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .control-panel h2 {
+            color: #4f46e5;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #475569;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: monospace;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+        }
+        
+        .output-panel {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 25px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            min-height: 500px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #334155;
+        }
+        
+        #output {
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .status-ready {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+        
+        .status-running {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .parameter-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .parameter-item button {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        #parametersList {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        
+        .parameter-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .parameter-input input {
+            flex: 1;
+        }
+        
+        .parameter-input button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f1f5f9;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span class="logo">⚡</span>
+                FFTestgra .NET 应用控制器
+                <span class="logo">🚀</span>
+            </h1>
+            <p>通过网页界面运行和管理 .NET 控制台应用程序</p>
+        </div>
+        
+        <div class="content">
+            <div class="control-panel">
+                <h2>
+                    <span class="logo">🎮</span>
+                    控制面板
+                </h2>
+                
+                <div class="form-group">
+                    <label>项目路径</label>
+                    <input type="text" id="projectPath" 
+                           value="./FFTestgraConsoleApp" 
+                           placeholder="输入 FFTestgraConsoleApp 项目路径">
+                </div>
+                
+                <div class="form-group">
+                    <label>构建配置</label>
+                    <select id="buildConfig">
+                        <option value="Debug">Debug</option>
+                        <option value="Release" selected>Release</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>运行参数</label>
+                    <div class="parameter-input">
+                        <input type="text" id="newParameter" placeholder="输入参数值">
+                        <button onclick="addParameter()">添加</button>
+                    </div>
+                    <div id="parametersList">
+                        <!-- 参数列表会动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>自定义命令（高级）</label>
+                    <textarea id="customCommand" placeholder="输入自定义 dotnet 命令，例如：dotnet run --configuration Release -- arg1 arg2">
+dotnet run --configuration Release</textarea>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn" onclick="runDotNetApp()">
+                        <span class="logo">▶️</span>
+                        运行应用程序
+                    </button>
+                    <button class="btn btn-danger" onclick="stopDotNetApp()">
+                        <span class="logo">⏹️</span>
+                        停止应用程序
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <div class="status-indicator" id="statusIndicator">
+                        <div class="status-dot"></div>
+                        <span id="statusText">准备就绪</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="output-panel">
+                <div class="output-header">
+                    <h2>
+                        <span class="logo">📊</span>
+                        输出控制台
+                    </h2>
+                    <button class="btn" onclick="clearOutput()" style="padding: 8px 15px; font-size: 14px;">
+                        <span class="logo">🧹</span>
+                        清空输出
+                    </button>
+                </div>
+                <pre id="output">欢迎使用 FFTestgra .NET 应用控制器！
+在这里查看应用程序的输出...
+
+1. 确保 FFTestgraConsoleApp 项目已构建
+2. 设置项目路径
+3. 添加需要的参数
+4. 点击"运行应用程序"按钮
+
+状态: <span class="status-ready">准备就绪</span></pre>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 FFTestgra 控制台应用控制器 | 基于 .NET 8 + Web 技术</p>
+            <p>当前目录: <span id="currentDir"></span></p>
+        </div>
+    </div>
+
+    <script src="control.js"></script>
+    <script>
+        // 显示当前目录
+        document.getElementById('currentDir').textContent = window.location.pathname;
+        
+        // 更新状态显示
+        function updateStatus(status, message) {
+            const indicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            
+            indicator.className = 'status-indicator';
+            indicator.classList.add(`status-${status}`);
+            statusText.textContent = message;
+            
+            // 更新输出面板的状态显示
+            const output = document.getElementById('output');
+            output.innerHTML = output.innerHTML.replace(
+                /状态: <span class="[^"]+">[^<]+<\/span>/,
+                `状态: <span class="status-${status}">${message}</span>`
+            );
+        }
+        
+        // 参数管理
+        let parameters = [];
+        
+        function addParameter() {
+            const input = document.getElementById('newParameter');
+            const value = input.value.trim();
+            
+            if (value) {
+                parameters.push(value);
+                input.value = '';
+                renderParameters();
+            }
+        }
+        
+        function removeParameter(index) {
+            parameters.splice(index, 1);
+            renderParameters();
+        }
+        
+        function renderParameters() {
+            const list = document.getElementById('parametersList');
+            list.innerHTML = '';
+            
+            if (parameters.length === 0) {
+                list.innerHTML = '<div style="text-align: center; color: #94a3b8; padding: 20px;">暂无参数</div>';
+                return;
+            }
+            
+            parameters.forEach((param, index) => {
+                const item = document.createElement('div');
+                item.className = 'parameter-item';
+                item.innerHTML = `
+                    <span>参数 ${index + 1}: <strong>${param}</strong></span>
+                    <button onclick="removeParameter(${index})">删除</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+        
+        // 初始渲染
+        renderParameters();
+    </script>
+</body>
+</html>

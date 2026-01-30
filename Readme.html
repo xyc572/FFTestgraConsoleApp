@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FFmpeg 录制工具 - 使用说明</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #7209b7;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4cc9f0;
+            --warning-color: #f72585;
+            --info-color: #4895ef;
+            --code-bg: #1e1e1e;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 头部样式 */
+        .header {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            box-shadow: var(--box-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,192C672,181,768,139,864,128C960,117,1056,139,1152,149.3C1248,160,1344,160,1392,160L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            opacity: 0.3;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .header .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* 徽章 */
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        /* 内容布局 */
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 代码区域 */
+        .code-section {
+            background: var(--code-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .section-header {
+            background: #252526;
+            color: #d4d4d4;
+            padding: 15px 20px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--success-color);
+        }
+        
+        .section-header .lang {
+            background: rgba(76, 201, 240, 0.2);
+            color: var(--success-color);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .code-container {
+            padding: 0;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        pre {
+            margin: 0;
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        code {
+            font-family: 'Cascadia Code', 'Consolas', 'Monaco', monospace;
+        }
+        
+        .csharp-keyword { color: #569cd6; }
+        .csharp-string { color: #ce9178; }
+        .csharp-comment { color: #6a9955; }
+        .csharp-type { color: #4ec9b0; }
+        .csharp-method { color: #dcdcaa; }
+        .csharp-class { color: #4ec9b0; }
+        .csharp-number { color: #b5cea8; }
+        
+        /* 说明区域 */
+        .notes {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .note-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.8rem;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .note-card.warning {
+            border-left-color: var(--warning-color);
+            background: linear-gradient(to right, #fff9fb, white);
+        }
+        
+        .note-card.tip {
+            border-left-color: var(--info-color);
+            background: linear-gradient(to right, #f0f8ff, white);
+        }
+        
+        .note-card.success {
+            border-left-color: var(--success-color);
+            background: linear-gradient(to right, #f0fdff, white);
+        }
+        
+        .note-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .note-card-header i {
+            font-size: 1.5rem;
+        }
+        
+        .note-card.warning .note-card-header i { color: var(--warning-color); }
+        .note-card.tip .note-card-header i { color: var(--info-color); }
+        .note-card.success .note-card-header i { color: var(--success-color); }
+        
+        .note-card h3 {
+            color: var(--dark-color);
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .note-card p {
+            color: #555;
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+        }
+        
+        .note-card ul {
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .note-card li {
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+        
+        .code-block {
+            background: #f6f8fa;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            border-left: 3px solid var(--primary-color);
+            overflow-x: auto;
+        }
+        
+        .inline-code {
+            background: #f1f3f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: var(--accent-color);
+            font-size: 0.9rem;
+        }
+        
+        /* 功能网格 */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+        
+        .feature-card p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        /* 页脚 */
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            color: #666;
+            border-top: 1px solid #ddd;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+        
+        footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* 按钮 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .btn-copy {
+            background: #444;
+            font-size: 0.9rem;
+            padding: 6px 15px;
+        }
+        
+        .btn-copy.copied {
+            background: #28a745;
+        }
+        
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        .code-container::-webkit-scrollbar-track {
+            background: #2d2d30;
+        }
+        
+        .code-container::-webkit-scrollbar-thumb {
+            background: #505050;
+        }
+        
+        .code-container::-webkit-scrollbar-thumb:hover {
+            background: #707070;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-video"></i> FFmpeg 录制工具</h1>
+                <p class="subtitle">基于 C# 和 FFmpeg 的摄像头录制、预览和屏幕录制控制台应用程序</p>
+                
+                <div class="badges">
+                    <div class="badge"><i class="fas fa-code"></i> C# .NET</div>
+                    <div class="badge"><i class="fas fa-camera"></i> 摄像头录制</div>
+                    <div class="badge"><i class="fas fa-desktop"></i> 屏幕录制</div>
+                    <div class="badge"><i class="fas fa-play-circle"></i> 实时预览</div>
+                    <div class="badge"><i class="fas fa-file-video"></i> FFmpeg</div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- 主要内容区域 -->
+        <div class="content">
+            <!-- 左侧：代码展示 -->
+            <div class="code-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i class="fas fa-file-code"></i>
+                        <span>主程序入口 (Program.cs)</span>
+                    </div>
+                    <span class="lang">C#</span>
+                </div>
+                <div class="code-container">
+                    <pre><code class="csharp-code"><span class="csharp-keyword">using</span> System;
+<span class="csharp-keyword">using</span> System.Threading.Tasks;
+
+<span class="csharp-keyword">namespace</span> <span class="csharp-class">FFTestgraConsoleApp</span>
+{
+    <span class="csharp-keyword">class</span> <span class="csharp-class">Program</span>
+    {
+        <span class="csharp-keyword">static</span> <span class="csharp-keyword">async</span> Task <span class="csharp-method">Main</span>(<span class="csharp-keyword">string</span>[] args)
+        {
+            Console.<span class="csharp-method">Title</span> = <span class="csharp-string">"FFmpeg 摄像头录制工具"</span>;
+            Console.<span class="csharp-method">OutputEncoding</span> = System.Text.Encoding.UTF8;
+            
+            <span class="csharp-keyword">try</span>
+            {
+                <span class="csharp-comment">// 删除旧日志（可选）</span>
+                Log.<span class="csharp-method">Delete</span>();
+                
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"正在初始化录制工具..."</span>);
+                <span class="csharp-keyword">using</span> (<span class="csharp-keyword">var</span> recorder = <span class="csharp-keyword">new</span> SimpleRecorder())
+                {
+                    <span class="csharp-comment">// 测试FFmpeg</span>
+                    Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"测试FFmpeg..."</span>);
+                    <span class="csharp-keyword">if</span> (!recorder.<span class="csharp-method">TestFFmpeg</span>())
+                    {
+                        Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"FFmpeg测试失败！请确保ffmpeg.exe可用。"</span>);
+                        Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"按任意键退出..."</span>);
+                        Console.<span class="csharp-method">ReadKey</span>();
+                        <span class="csharp-keyword">return</span>;
+                    }
+                    Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"✓ FFmpeg测试通过\n"</span>);
+
+                    <span class="csharp-comment">// 显示主菜单</span>
+                    <span class="csharp-keyword">await</span> <span class="csharp-method">ShowMainMenu</span>(recorder);
+                }
+            }
+            <span class="csharp-keyword">catch</span> (FileNotFoundException ex)
+            {
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">$"错误: {ex.Message}"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"请将ffmpeg.exe放在以下位置之一："</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"1. 程序目录的ffmpeg文件夹中"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"2. 程序根目录"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"3. 系统PATH环境变量包含的目录中"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"\n按任意键退出..."</span>);
+                Console.<span class="csharp-method">ReadKey</span>();
+            }
+            <span class="csharp-keyword">catch</span> (Exception ex)
+            {
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">$"程序出错: {ex.Message}"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"按任意键退出..."</span>);
+                Console.<span class="csharp-method">ReadKey</span>();
+            }
+        }
+
+        <span class="csharp-keyword">static</span> <span class="csharp-keyword">async</span> Task <span class="csharp-method">ShowMainMenu</span>(SimpleRecorder recorder)
+        {
+            <span class="csharp-keyword">while</span> (<span class="csharp-keyword">true</span>)
+            {
+                Console.<span class="csharp-method">Clear</span>();
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"╔══════════════════════════════════════════════╗"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"║         FFmpeg 摄像头录制工具 v1.0         ║"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"╠══════════════════════════════════════════════╣"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"║  1. 📸 列出可用摄像头                      ║"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"║  2. ⚡ 快速预览摄像头 (5秒自动关闭)         ║"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"║  3. 📺 持续预览摄像头 (手动关闭)            ║"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"║  4. 🎥 录制摄像头视频 (标准质量)           ║"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"║  5. 🔥 录制摄像头视频 (高质量)             ║"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"║  6. 💻 录制屏幕                            ║"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"║  7. ⏹️  停止当前录制/预览                  ║"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"║  0. 🚪 退出程序                            ║"</span>);
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"╚══════════════════════════════════════════════╝"</span>);
+                Console.<span class="csharp-method">Write</span>(<span class="csharp-string">"\n请选择功能 (0-7): "</span>);
+
+                <span class="csharp-keyword">string</span> choice = Console.<span class="csharp-method">ReadLine</span>();
+                Console.<span class="csharp-method">WriteLine</span>();
+
+                <span class="csharp-keyword">switch</span> (choice)
+                {
+                    <span class="csharp-keyword">case</span> <span class="csharp-string">"1"</span>:
+                        <span class="csharp-keyword">await</span> <span class="csharp-method">ListCameras</span>(recorder);
+                        <span class="csharp-keyword">break</span>;
+                        
+                    <span class="csharp-keyword">case</span> <span class="csharp-string">"2"</span>:
+                        <span class="csharp-keyword">await</span> <span class="csharp-method">QuickPreview</span>(recorder);
+                        <span class="csharp-keyword">break</span>;
+                        
+                    <span class="csharp-keyword">case</span> <span class="csharp-string">"3"</span>:
+                        <span class="csharp-keyword">await</span> <span class="csharp-method">ContinuousPreview</span>(recorder);
+                        <span class="csharp-keyword">break</span>;
+                        
+                    <span class="csharp-keyword">case</span> <span class="csharp-string">"4"</span>:
+                        <span class="csharp-keyword">await</span> <span class="csharp-method">RecordCamera</span>(recorder, <span class="csharp-keyword">false</span>);
+                        <span class="csharp-keyword">break</span>;
+                        
+                    <span class="csharp-keyword">case</span> <span class="csharp-string">"5"</span>:
+                        <span class="csharp-keyword">await</span> <span class="csharp-method">RecordCamera</span>(recorder, <span class="csharp-keyword">true</span>);
+                        <span class="csharp-keyword">break</span>;
+                        
+                    <span class="csharp-keyword">case</span> <span class="csharp-string">"6"</span>:
+                        <span class="csharp-keyword">await</span> <span class="csharp-method">RecordScreen</span>(recorder);
+                        <span class="csharp-keyword">break</span>;
+                        
+                    <span class="csharp-keyword">case</span> <span class="csharp-string">"7"</span>:
+                        <span class="csharp-method">StopAll</span>(recorder);
+                        <span class="csharp-keyword">break</span>;
+                        
+                    <span class="csharp-keyword">case</span> <span class="csharp-string">"0"</span>:
+                        Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"感谢使用，再见！"</span>);
+                        <span class="csharp-keyword">return</span>;
+                        
+                    <span class="csharp-keyword">default</span>:
+                        Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"无效的选择，请重新输入"</span>);
+                        <span class="csharp-keyword">break</span>;
+                }
+
+                Console.<span class="csharp-method">WriteLine</span>(<span class="csharp-string">"\n按任意键返回主菜单..."</span>);
+                Console.<span class="csharp-method">ReadKey</span>();
+            }
+        }
+        
+        <span class="csharp-comment">// 其他方法省略...</span>
+    }
+}</code></pre>
+                </div>
+            </div>
+            
+            <!-- 右侧：说明区域 -->
+            <div class="notes">
+                <!-- 系统要求 -->
+                <div class="note-card warning">
+                    <div class="note-card-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>系统要求</h3>
+                    </div>
+                    <p>运行此应用程序需要满足以下条件：</p>
+                    <ul>
+                        <li><strong>.NET 5.0 或更高版本</strong> - 运行C#控制台应用程序</li>
+                        <li><strong>FFmpeg 工具集</strong> - 包含 ffmpeg.exe 和 ffplay.exe</li>
+                        <li><strong>Windows 操作系统</strong> - 使用 DirectShow 进行摄像头捕获</li>
+                        <li><strong>摄像头设备</strong> - 用于摄像头录制和预览功能</li>
+                    </ul>
+                </div>
+                
+                <!-- 安装说明 -->
+                <div class="note-card tip">
+                    <div class="note-card-header">
+                        <i class="fas fa-download"></i>
+                        <h3>安装与配置</h3>
+                    </div>
+                    <p><strong>FFmpeg 部署位置：</strong></p>
+                    <div class="code-block">
+# 推荐的文件结构
+YourApp/
+├── FFTestgraConsoleApp.exe
+├── ffmpeg/
+│   ├── ffmpeg.exe    # 主要录制工具
+│   └── ffplay.exe    # 预览工具
+└── Logs/             # 日志目录（自动创建）
+                    </div>
+                    <p><strong>自动检测路径：</strong></p>
+                    <ul>
+                        <li>程序目录下的 <span class="inline-code">ffmpeg</span> 文件夹</li>
+                        <li>程序根目录</li>
+                        <li>系统 PATH 环境变量包含的目录</li>
+                    </ul>
+                </div>
+                
+                <!-- 功能说明 -->
+                <div class="note-card success">
+                    <div class="note-card-header">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>核心功能</h3>
+                    </div>
+                    <p>本工具提供以下完整功能：</p>
+                    <ul>
+                        <li><strong>摄像头检测</strong> - 自动发现所有可用摄像头设备</li>
+                        <li><strong>实时预览</strong> - 5秒快速预览和持续预览两种模式</li>
+                        <li><strong>视频录制</strong> - 标准质量(720p)和高质量(1080p 60fps)</li>
+                        <li><strong>屏幕录制</strong> - 录制桌面屏幕活动</li>
+                        <li><strong>文件管理</strong> - 自动保存到桌面 CameraRecordings 文件夹</li>
+                        <li><strong>进程管理</strong> - 优雅停止录制和预览进程</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 功能卡片网格 -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h4>摄像头检测</h4>
+                <p>自动扫描并列出所有可用的摄像头设备，支持多摄像头选择</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-play-circle"></i>
+                </div>
+                <h4>实时预览</h4>
+                <p>两种预览模式：5秒自动关闭和持续预览直到手动关闭</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-video"></i>
+                </div>
+                <h4>视频录制</h4>
+                <p>支持标准720p和高清1080p录制，可自定义录制时长</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-desktop"></i>
+                </div>
+                <h4>屏幕录制</h4>
+                <p>录制桌面活动，可调整帧率和录制时长</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <h4>自动保存</h4>
+                <p>录制文件自动保存到桌面，按时间戳命名，方便管理</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <h4>资源管理</h4>
+                <p>自动清理进程资源，防止内存泄漏，实现IDisposable接口</p>
+            </div>
+        </div>
+        
+        <!-- 使用示例 -->
+        <div class="note-card" style="margin-top: 2rem;">
+            <div class="note-card-header">
+                <i class="fas fa-terminal"></i>
+                <h3>使用示例</h3>
+            </div>
+            <p><strong>典型使用流程：</strong></p>
+            <div class="code-block">
+1. 启动程序
+2. 选择"1"列出可用摄像头
+3. 选择"2"快速预览确认摄像头工作正常
+4. 选择"4"或"5"进行视频录制
+5. 输入录制时长（秒）
+6. 录制完成后文件自动打开
+            </div>
+            <p><strong>录制文件位置：</strong></p>
+            <div class="code-block">
+C:\Users\[用户名]\Desktop\CameraRecordings\
+├── camera_20240101_120000.mp4     # 标准录制
+├── camera_hq_20240101_120030.mp4  # 高质量录制
+└── screen_20240101_121500.mp4     # 屏幕录制
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer>
+            <p><strong>FFmpeg 录制工具</strong> - 基于 C# 和 FFmpeg 的完整录制解决方案</p>
+            <p>测试通过 ✓ | 稳定运行 ✓ | 易于使用 ✓</p>
+            <p style="margin-top: 1rem; font-size: 0.9rem; color: #888;">
+                <i class="fas fa-code"></i> 开发工具：Visual Studio 2022 | 
+                <i class="fas fa-language"></i> 编程语言：C# .NET | 
+                <i class="fas fa-tools"></i> 依赖库：FFmpeg
+            </p>
+        </footer>
+    </div>
+    
+    <script>
+        // 简单的复制按钮功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 可以为代码块添加复制按钮
+            const codeBlocks = document.querySelectorAll('pre');
+            
+            codeBlocks.forEach(block => {
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'btn btn-copy';
+                copyBtn.innerHTML = '<i class="far fa-copy"></i> 复制代码';
+                copyBtn.style.position = 'absolute';
+                copyBtn.style.top = '10px';
+                copyBtn.style.right = '10px';
+                
+                block.style.position = 'relative';
+                block.parentElement.style.position = 'relative';
+                block.parentElement.appendChild(copyBtn);
+                
+                copyBtn.addEventListener('click', function() {
+                    const code = block.textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        copyBtn.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                        copyBtn.classList.add('copied');
+                        
+                        setTimeout(() => {
+                            copyBtn.innerHTML = '<i class="far fa-copy"></i> 复制代码';
+                            copyBtn.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if(targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if(targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 20,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

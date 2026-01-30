@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.2.11415.280 d18.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FFTestgraConsoleApp", "FFTestgraConsoleApp.csproj", "{8943B266-6F90-6B6C-48C8-280DB6EFD1D2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8943B266-6F90-6B6C-48C8-280DB6EFD1D2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8943B266-6F90-6B6C-48C8-280DB6EFD1D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8943B266-6F90-6B6C-48C8-280DB6EFD1D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8943B266-6F90-6B6C-48C8-280DB6EFD1D2}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C2F4F462-F225-439D-A5EF-1E37FA80ADB2}
+	EndGlobalSection
+EndGlobal
